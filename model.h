@@ -14,9 +14,9 @@ typedef struct{
 } Vec4f;
 class Model{
     private:
-        std::vector<Vec3f> verts_; //存储所有点
-        std::vector<Vec3f> norms_; //存储所有法线
-        std::vector<int> faces_index; //存储所有面
+        std::vector<Vec3f> verts_;
+        std::vector<Vec3f> norms_;
+        std::vector<int> faces_index;
     public:
         Model(const std::string filename);
         int nverts() const;

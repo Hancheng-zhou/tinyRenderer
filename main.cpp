@@ -3,6 +3,7 @@
 #include "model.h"
 #include <tuple>
 #include <iostream>
+#include<algorithm>
 constexpr int width  = 800;
 constexpr int height = 800;
 constexpr TGAColor white   = {255, 255, 255, 255}; // attention, BGRA order
@@ -12,7 +13,7 @@ constexpr TGAColor blue    = {255, 128,  64, 255};
 constexpr TGAColor yellow  = {  0, 200, 255, 255};
 
 
-void line(int ax, int ay, int bx, int by, TGAImage &framebuffer, TGAColor color) {
+void Drawline(int ax, int ay, int bx, int by, TGAImage &framebuffer, TGAColor color) {
     bool steep = std::abs(ax-bx) < std::abs(ay-by);
     if (steep) { // if the line is steep, we transpose the image
         std::swap(ax, ay);
@@ -36,48 +37,74 @@ void line(int ax, int ay, int bx, int by, TGAImage &framebuffer, TGAColor color)
         }
     }
 }
+void Drawtriangle(int ax, int ay, int bx, int by, int cx, int cy, TGAImage &framebuffer, TGAColor color) {
+    Drawline(ax, ay, bx, by, framebuffer, color);
+    Drawline(bx, by, cx, cy, framebuffer, color);
+    Drawline(cx, cy, ax, ay, framebuffer, color);
+}
+
+float cross2D(float ax, float ay, float bx, float by) {
+    return ax * by - ay * bx;
+}
+
+bool isInTriangleFor2D(int x, int y, int ax, int ay, int bx, int by, int cx, int cy) {
+    float cross0 = cross2D(bx - ax, by - ay, x - ax, y - ay);
+    float cross1 = cross2D(cx - bx, cy - by, x - bx, y - by);
+    float cross2 = cross2D(ax - cx, ay - cy, x - cx, y - cy);
+
+    return (cross0 >= 0 && cross1 >= 0 && cross2 >= 0) || 
+           (cross0 <= 0 && cross1 <= 0 && cross2 <= 0);
+}
+
+void FillTriangle(int ax,int ay,int bx,int by,int cx,int cy,TGAImage &framebuffer,TGAColor color){
+    int xmin=std::min({ax,bx,cx});
+    int ymin=std::min({ay,by,cy});
+    int xmax=std::max({ax,bx,cx});
+    int ymax=std::max({ay,by,cy});
+    
+    for (int x = xmin; x <= xmax; x++) {
+        for (int y = ymin; y <= ymax; y++) {
+            if (isInTriangleFor2D(x, y, ax, ay, bx, by, cx, cy)) {
+                framebuffer.set(x, y, color);
+            }
+        }
+    }
+}
+
 std::tuple<int,int> project(Vec3f v){
-    return {(v.x+1.)*width/2., (v.y+1.)*height/2.};
+    return {static_cast<int>((v.x+1.)*width/2.),
+            static_cast<int>((v.y+1.)*height/2.)};
 }
 
 
 int main(int argc, char** argv) {
     
-    TGAImage framebuffer(width, height, TGAImage::RGB);
-
-    // int ax =  7, ay =  3;
-    // int bx = 12, by = 37;
-    // int cx = 62, cy = 53;
-    // drawline(ax, ay, bx, by, framebuffer, blue);
-    // drawline(bx, by, cx, cy, framebuffer, green);
-    // drawline(cx, cy, ax, ay, framebuffer, red);
-    
-    // framebuffer.set(ax, ay, white);
-    // framebuffer.set(bx, by, white);
-    // framebuffer.set(cx, cy, white);
-
-    if(argc !=2){
-        std::cerr<< "Usage: " << argv[0] << "obj/model.obj" << std::endl;
+    if(argc!=2) {
+        std::cerr << "Usage: " << argv[0] << std::endl;
         return 1;
     }
-    Model model(argv[1]);
-    
-    for(int i=0;i<model.nfaces();i++){
-        auto [ax,ay] = project(model.vert(i,0));
-        auto [bx,by] = project(model.vert(i,1));
-        auto [cx,cy] = project(model.vert(i,2));
-        line(ax, ay, bx, by, framebuffer, white);
-        line(bx, by, cx, cy, framebuffer, white);
-        line(cx, cy, ax, ay, framebuffer, white);
-    }
 
-    for(int i=0;i<model.nverts();i++){
-        Vec3f v = model.vert(i);
-        auto [x,y] = project(model.vert(i));
-        framebuffer.set(x, y, red);
+    Model model(argv[1]);
+    TGAImage framebuffer(width, height, TGAImage::RGB);
+    Drawtriangle(  7, 45, 35, 100, 45,  60, framebuffer, red);
+    FillTriangle(  7, 45, 35, 100, 45,  60, framebuffer, red);
+    Drawtriangle(120, 35, 90,   5, 45, 110, framebuffer, white);
+    FillTriangle(120, 35, 90,   5, 45, 110, framebuffer, white);
+    Drawtriangle(115, 83, 80,  90, 85, 120, framebuffer, green);
+    FillTriangle(115, 83, 80,  90, 85, 120, framebuffer, green);
+    framebuffer.write_tga_file("Triangle.tga");
+
+    for (int i=0; i<model.nfaces(); i++) { // iterate through all triangles
+        auto [ax, ay] = project(model.vert(i, 0));
+        auto [bx, by] = project(model.vert(i, 1));
+        auto [cx, cy] = project(model.vert(i, 2));
+        TGAColor rnd;
+        for (int c=0; c<3; c++) rnd[c] = std::rand()%255;
+        FillTriangle(ax, ay, bx, by, cx, cy, framebuffer, rnd);
     }
 
     framebuffer.write_tga_file("framebuffer.tga");
+
     return 0;
 }
 
