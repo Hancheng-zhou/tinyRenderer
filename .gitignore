@@ -1,0 +1,34 @@
+# Build output
+build/
+
+# Generated TGA files
+*.tga
+
+# Visual Studio files
+.vs/
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.sln
+
+# CMake generated
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+!CMakeLists.txt
+
+# Compiled output
+*.exe
+*.out
+*.app
+*.o
+*.obj
+*.pdb
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
