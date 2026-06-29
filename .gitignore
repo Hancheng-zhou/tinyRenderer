@@ -18,6 +18,9 @@ cmake_install.cmake
 Makefile
 !CMakeLists.txt
 
+# Build logs
+build_log.txt
+
 # Compiled output
 *.exe
 *.out

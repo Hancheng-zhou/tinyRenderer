@@ -1,5 +1,37 @@
 git clone https://github.com/ssloy/tinyrenderer.git &&
 cd tinyrenderer &&
-cmake -Bbuild &&
+cmake -Bbuild 
 cmake --build build -j &&
 build/tinyrenderer obj/diablo3_pose/diablo3_pose.obj obj/floor.obj
+
+
+
+
+
+
+
+Model 变换
+   ↓
+View 变换
+   ↓
+Projection 变换（MVP 合并）
+   ↓ 齐次坐标 (xc, yc, zc, wc)，w 可能 < 0
+归一化 w 符号 (normalizeClipW)
+   ↓
+裁剪 (Sutherland-Hodgman on 6 frustum planes)
+   ↓ 0~N 个三角形，全部在 [-w, w]³ 内，w > 0
+透视除法 (NDC = clip / w)
+   ↓
+视口变换 (NDC → 屏幕像素)
+   ↓
+背面剔除 (可选, 用叉积判断三角形朝向)
+   ↓
+扫描线 / bounding box 光栅化
+   ↓
+透视插值属性 (颜色/法线/UV，按 1/w 插值)
+   ↓
+深度测试 (Z-buffer 比较)
+   ↓  (Z-test 实际可在光栅化的"写像素"前或后做，硬件一般同时)
+Fragment shading (颜色计算)
+   ↓
+写入 framebuffer

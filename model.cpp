@@ -17,26 +17,32 @@ Model::Model(const std::string filename) {
 
         iss >> prefix;
         if(prefix == "v"){
-            Vec3f v;
-            iss >> v.x >> v.y >> v.z;
+            Eigen::Vector4f v;
+            iss >> v.x() >> v.y() >> v.z();
             verts_.push_back(v);
         }
         else if(prefix == "vn"){
-            Vec3f n;
-            iss >> n.x >> n.y >> n.z;
+            Eigen::Vector4f n;
+            iss >> n.x() >> n.y() >> n.z();
             norms_.push_back(n);
         }
         else if(prefix == "f"){
             int v,vt,vn;
             int cnt=0;
             char trash;
+            FaceByIndex f;
+            std::vector<int> v_index(3,-1);
             while(iss>>v>>trash>>vn>>trash>>vt){
-                faces_index.push_back(v-1);
+                v_index[cnt]=v-1;
                 cnt++;
             }
             if(cnt!=3){
                 throw std::runtime_error("Error: the obj file is not a triangle mesh");
             }
+            f.v0_idx = v_index[0];
+            f.v1_idx = v_index[1];
+            f.v2_idx = v_index[2];
+            faces_.push_back(f);
         }
     }
 }
@@ -46,13 +52,26 @@ int Model::nverts() const{
 }
 
 int Model::nfaces() const{
-    return (int)faces_index.size()/3;
+    return (int)faces_.size();
 }
-
-Vec3f Model::vert(const int i) const{
+int Model::nnorms() const{
+    return (int)norms_.size();
+}
+Eigen::Vector4f Model::vert(const int i) const{
     return verts_[i];
 }
-Vec3f Model::vert(const int iface, const int nthvert) const{
-    return verts_[faces_index[iface*3+nthvert]];
+Eigen::Vector4f Model::vert(const int iface, const int nthvert) const{
+    if(nthvert==0)
+        return verts_[faces_[iface].v0_idx];
+    else if(nthvert==1)
+        return verts_[faces_[iface].v1_idx];
+    else if(nthvert==2)
+        return verts_[faces_[iface].v2_idx];
+    else
+        throw std::runtime_error("Error: nthvert must be 0,1,2");
+
+
 }
+
+
 

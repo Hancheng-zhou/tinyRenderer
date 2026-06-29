@@ -1,26 +1,21 @@
 #pragma once
 #include <vector>
 #include <string>
-typedef struct{
-    float u,v;
-} Vec2f;
+#include <Eigen/Dense>
+#include "Struct.h"
 
-typedef struct{
-    float x,y,z;
-} Vec3f;
-
-typedef struct{
-    float x,y,z,w;
-} Vec4f;
 class Model{
     private:
-        std::vector<Vec3f> verts_;
-        std::vector<Vec3f> norms_;
-        std::vector<int> faces_index;
+        std::vector<Eigen::Vector4f> verts_;
+        std::vector<Eigen::Vector4f> norms_;
     public:
+        std::vector<FaceByIndex> faces_;
         Model(const std::string filename);
         int nverts() const;
+        int nnorms() const;
         int nfaces() const;
-        Vec3f vert(const int i) const;
-        Vec3f vert(const int iface, const int nthvert) const;
+        Eigen::Vector4f vert(const int i) const;
+        Eigen::Vector4f vert(const int iface, const int nthvert) const;
+        std::vector<Eigen::Vector4f> get_verts() const { return verts_; }
+        std::vector<Eigen::Vector4f> get_norms() const { return norms_; }
 };
